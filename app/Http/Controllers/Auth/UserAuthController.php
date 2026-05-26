@@ -3,18 +3,15 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
-use App\Models\User;
 use App\Models\LogActivity;
 
 class UserAuthController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN LOGIN USER
+    | HALAMAN LOGIN
     |--------------------------------------------------------------------------
     */
     public function login()
@@ -24,7 +21,7 @@ class UserAuthController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | PROSES LOGIN USER
+    | PROSES LOGIN
     |--------------------------------------------------------------------------
     */
     public function loginproses(Request $request)
@@ -34,47 +31,49 @@ class UserAuthController extends Controller
             'password' => 'required',
         ]);
 
-        $data = [
+        $credentials = [
             'username' => $request->username,
             'password' => $request->password,
         ];
 
-        if (Auth::guard('web')->attempt($data)) {
+        if (Auth::guard('web')->attempt($credentials)) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | LOG ACTIVITY
-            |--------------------------------------------------------------------------
-            */
+            // 🔥 penting: regenerate session biar tidak 403 / session error
+            $request->session()->regenerate();
+
+            $user = Auth::guard('web')->user();
+
+            // log aktivitas
             LogActivity::create([
-                'user_id'   => auth()->id(),
+                'user_id' => $user->id,
                 'aktivitas' => 'Login ke sistem',
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | REDIRECT BERDASARKAN ROLE
-            |--------------------------------------------------------------------------
-            */
-            if (auth()->user()->role == 'admin') {
-
+            // 🔥 redirect berdasarkan role
+            if ($user->role === 'admin') {
                 return redirect('/dashboardadmin')
-                        ->with('success', 'Login Admin Berhasil');
-
-            } elseif (auth()->user()->role == 'petugas') {
-
-                return redirect('/dashboardpetugas')
-                        ->with('success', 'Login Petugas Berhasil');
+                    ->with('success', 'Login Admin Berhasil');
             }
 
-            Auth::logout();
+            if ($user->role === 'petugas') {
+                return redirect('/dashboardpetugas')
+                    ->with('success', 'Login Petugas Berhasil');
+            }
+
+            if ($user->role === 'peminjam') {
+                return redirect('/dashboardpeminjam')
+                    ->with('success', 'Login Peminjam Berhasil');
+            }
+
+            // kalau role tidak valid
+            Auth::guard('web')->logout();
 
             return redirect('/loginuser')
-                    ->with('error', 'Role tidak dikenali');
+                ->with('error', 'Role tidak dikenali');
         }
 
         return redirect('/loginuser')
-                ->with('error', 'Username atau Password Salah');
+            ->with('error', 'Username atau Password Salah');
     }
 
     /*
@@ -84,17 +83,21 @@ class UserAuthController extends Controller
     */
     public function logout()
     {
-        if (auth()->check()) {
+        $user = Auth::guard('web')->user();
 
+        if ($user) {
             LogActivity::create([
-                'user_id'   => auth()->id(),
+                'user_id' => $user->id,
                 'aktivitas' => 'Logout dari sistem',
             ]);
         }
 
-        Auth::logout();
+        Auth::guard('web')->logout();
+
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
 
         return redirect('/loginuser')
-                ->with('success', 'Logout Berhasil');
+            ->with('success', 'Logout Berhasil');
     }
 }

@@ -4,53 +4,34 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| AUTH CONTROLLER
+| CONTROLLERS
 |--------------------------------------------------------------------------
 */
 
+// Auth
 use App\Http\Controllers\Auth\UserAuthController;
 use App\Http\Controllers\Auth\PeminjamAuthController;
 
-/*
-|--------------------------------------------------------------------------
-| DASHBOARD CONTROLLER
-|--------------------------------------------------------------------------
-*/
-
+// Dashboard
 use App\Http\Controllers\Dashboard\DashboardAdminController;
 use App\Http\Controllers\Dashboard\DashboardPetugasController;
 use App\Http\Controllers\Dashboard\DashboardPeminjamController;
 
-/*
-|--------------------------------------------------------------------------
-| LANDING CONTROLLER
-|--------------------------------------------------------------------------
-*/
-
+// Landing
 use App\Http\Controllers\Landing\LandingController;
 
-/*
-|--------------------------------------------------------------------------
-| MASTER CONTROLLER
-|--------------------------------------------------------------------------
-*/
-
+// Master
 use App\Http\Controllers\Master\UserController;
 use App\Http\Controllers\Master\KategoriController;
 use App\Http\Controllers\Master\AlatController;
 
-/*
-|--------------------------------------------------------------------------
-| TRANSAKSI CONTROLLER
-|--------------------------------------------------------------------------
-*/
-
+// Transaksi
 use App\Http\Controllers\Transaksi\PeminjamanController;
 use App\Http\Controllers\Transaksi\PengembalianController;
 
 /*
 |--------------------------------------------------------------------------
-| LANDING PAGE
+| PUBLIC / LANDING
 |--------------------------------------------------------------------------
 */
 
@@ -77,8 +58,7 @@ Route::controller(LandingController::class)->group(function () {
 
 Route::controller(UserAuthController::class)->group(function () {
 
-    Route::get('/loginuser', 'login')
-        ->name('login');
+    Route::get('/loginuser', 'login')->name('login');
 
     Route::post('/loginuser', 'loginproses');
 
@@ -106,26 +86,46 @@ Route::controller(PeminjamAuthController::class)->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| ADMIN ONLY
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/dashboardadmin', [
+        DashboardAdminController::class,
+        'index'
+    ]);
+
+    Route::resource('/user', UserController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
 | ADMIN & PETUGAS
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin,petugas'])
-    ->group(function () {
+Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | KATEGORI
+    | DASHBOARD PETUGAS
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/dashboardpetugas', [
+        DashboardPetugasController::class,
+        'index'
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | MASTER DATA
     |--------------------------------------------------------------------------
     */
 
     Route::resource('/kategori', KategoriController::class);
-
-    /*
-    |--------------------------------------------------------------------------
-    | ALAT
-    |--------------------------------------------------------------------------
-    */
 
     Route::resource('/alat', AlatController::class);
 
@@ -135,14 +135,17 @@ Route::middleware(['auth', 'role:admin,petugas'])
     |--------------------------------------------------------------------------
     */
 
-    Route::resource('/peminjaman',
-        PeminjamanController::class);
+    Route::resource('/peminjaman', PeminjamanController::class);
 
-    Route::get('/peminjaman-approve/{id}',
-        [PeminjamanController::class, 'approve']);
+    Route::get('/peminjaman/{id}/approve', [
+        PeminjamanController::class,
+        'approve'
+    ])->name('peminjaman.approve');
 
-    Route::get('/peminjaman-reject/{id}',
-        [PeminjamanController::class, 'reject']);
+    Route::get('/peminjaman/{id}/reject', [
+        PeminjamanController::class,
+        'reject'
+    ])->name('peminjaman.reject');
 
     /*
     |--------------------------------------------------------------------------
@@ -150,64 +153,48 @@ Route::middleware(['auth', 'role:admin,petugas'])
     |--------------------------------------------------------------------------
     */
 
-    Route::resource('/pengembalian',
-        PengembalianController::class);
+    Route::resource('/pengembalian', PengembalianController::class);
+
+    /*
+    |--------------------------------------------------------------------------
+    | LAPORAN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/laporan/peminjaman', [
+        PeminjamanController::class,
+        'laporan'
+    ])->name('laporan.peminjaman');
+
+    Route::get('/laporan/pengembalian', [
+        PengembalianController::class,
+        'laporan'
+    ])->name('laporan.pengembalian');
+
+    /*
+    |--------------------------------------------------------------------------
+    | CETAK
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/cetak/peminjaman', [
+        PeminjamanController::class,
+        'cetak'
+    ])->name('cetak.peminjaman');
+
+    Route::get('/cetak/pengembalian', [
+        PengembalianController::class,
+        'cetak'
+    ])->name('cetak.pengembalian');
 });
 
 /*
 |--------------------------------------------------------------------------
-| KHUSUS ADMIN
+| PEMINJAM ONLY
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin'])
-    ->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD ADMIN
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/dashboardadmin',
-        [DashboardAdminController::class, 'index']);
-
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD USER
-    |--------------------------------------------------------------------------
-    */
-
-    Route::resource('/user', UserController::class);
-});
-
-/*
-|--------------------------------------------------------------------------
-| KHUSUS PETUGAS
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:petugas'])
-    ->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD PETUGAS
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/dashboardpetugas',
-        [DashboardPetugasController::class, 'index']);
-});
-
-/*
-|--------------------------------------------------------------------------
-| KHUSUS PEMINJAM
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:peminjam'])
-    ->group(function () {
+Route::middleware(['auth', 'role:peminjam'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
@@ -215,28 +202,61 @@ Route::middleware(['auth', 'role:peminjam'])
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/dashboardpeminjam',
-        [DashboardPeminjamController::class, 'index']);
+    Route::get('/dashboardpeminjam', [
+        DashboardPeminjamController::class,
+        'index'
+    ]);
 
     /*
     |--------------------------------------------------------------------------
-    | PEMINJAMAN
+    | DAFTAR ALAT
     |--------------------------------------------------------------------------
     */
 
-    Route::resource('/peminjaman',
-        PeminjamanController::class)
-            ->only([
-                'index',
-                'create',
-                'store',
-                'show'
-            ]);
+       Route::get('/alat-view', [AlatController::class, 'index']);
+    Route::get('/alat-view/{id}', [AlatController::class, 'show']);
+
 });
 
+    /*
+    |--------------------------------------------------------------------------
+    | PEMINJAMAN SAYA
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/peminjaman-saya', [
+        PeminjamanController::class,
+        'index'
+    ]);
+
+    Route::get('/peminjaman-saya/create', [
+        PeminjamanController::class,
+        'create'
+    ]);
+
+    Route::post('/peminjaman-saya/store', [
+        PeminjamanController::class,
+        'store'
+    ]);
+
+    Route::get('/peminjaman-saya/{id}', [
+        PeminjamanController::class,
+        'show'
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | PENGEMBALIAN SAYA
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/pengembalian-saya', [
+        PengembalianController::class,
+        'index'
+    ]);
 /*
 |--------------------------------------------------------------------------
-| FALLBACK
+| 404
 |--------------------------------------------------------------------------
 */
 

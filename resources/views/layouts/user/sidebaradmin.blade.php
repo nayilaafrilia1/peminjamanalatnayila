@@ -1,14 +1,14 @@
 {{-- resources/views/layouts/user/sidebaradmin.blade.php --}}
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4"
-       style="background:linear-gradient(180deg,#0f172a,#1e293b);">
+    style="background:linear-gradient(180deg,#0f172a,#1e293b);">
 
     {{-- Logo --}}
     <a href="/dashboardadmin"
-       class="brand-link text-center">
+        class="brand-link text-center">
 
         <img src="{{ asset('dist/img/AdminLTELogo.png') }}"
-             class="brand-image img-circle elevation-3">
+            class="brand-image img-circle elevation-3">
 
         <span class="brand-text font-weight-bold">
             ADMIN PANEL
@@ -25,14 +25,14 @@
             <div class="image">
 
                 <img src="{{ asset('dist/img/user2-160x160.jpg') }}"
-                     class="img-circle elevation-2">
+                    class="img-circle elevation-2">
 
             </div>
 
             <div class="info">
 
                 <a href="#"
-                   class="d-block">
+                    class="d-block">
 
                     {{ auth()->user()->nama ?? 'Administrator' }}
 
@@ -55,7 +55,7 @@
                 <li class="nav-item">
 
                     <a href="/dashboardadmin"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-home"></i>
 
@@ -72,7 +72,7 @@
                 <li class="nav-item">
 
                     <a href="/user"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-users"></i>
 
@@ -85,7 +85,7 @@
                 <li class="nav-item">
 
                     <a href="/kategori"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-tags"></i>
 
@@ -98,7 +98,7 @@
                 <li class="nav-item">
 
                     <a href="/alat"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-tools"></i>
 
@@ -115,7 +115,7 @@
                 <li class="nav-item">
 
                     <a href="/peminjaman"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-handshake"></i>
 
@@ -128,7 +128,7 @@
                 <li class="nav-item">
 
                     <a href="/pengembalian"
-                       class="nav-link">
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-undo"></i>
 
@@ -142,16 +142,49 @@
                     LAPORAN
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item has-treeview">
 
-                    <a href="/laporan/peminjaman"
-                       class="nav-link">
+                    <a href="#"
+                        class="nav-link">
 
                         <i class="nav-icon fas fa-chart-bar"></i>
 
-                        <p>Laporan</p>
+                        <p>
+                            Laporan
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
 
                     </a>
+
+                    <ul class="nav nav-treeview">
+
+                        <li class="nav-item">
+
+                            <a href="/laporan/peminjaman"
+                                class="nav-link">
+
+                                <i class="far fa-circle nav-icon"></i>
+
+                                <p>Laporan Peminjaman</p>
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a href="/laporan/pengembalian"
+                                class="nav-link">
+
+                                <i class="far fa-circle nav-icon"></i>
+
+                                <p>Laporan Pengembalian</p>
+
+                            </a>
+
+                        </li>
+
+                    </ul>
 
                 </li>
 

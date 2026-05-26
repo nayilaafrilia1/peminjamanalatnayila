@@ -12,10 +12,25 @@
 
     <div class="card-body">
 
-        <p><b>Peminjam:</b> {{ $peminjaman->user->name }}</p>
-        <p><b>Tanggal Pinjam:</b> {{ $peminjaman->tanggal_pinjam }}</p>
-        <p><b>Tanggal Kembali:</b> {{ $peminjaman->tanggal_kembali ?? '-' }}</p>
-        <p><b>Status:</b> {{ $peminjaman->status }}</p>
+        <p>
+            <b>Peminjam:</b>
+            {{ $peminjaman->user->name }}
+        </p>
+
+        <p>
+            <b>Tanggal Pinjam:</b>
+            {{ $peminjaman->tanggal_pinjam }}
+        </p>
+
+        <p>
+            <b>Tanggal Kembali:</b>
+            {{ $peminjaman->tanggal_kembali ?? '-' }}
+        </p>
+
+        <p>
+            <b>Status:</b>
+            {{ $peminjaman->status }}
+        </p>
 
         <hr>
 
@@ -31,15 +46,24 @@
             </thead>
 
             <tbody>
-                @foreach($peminjaman->detail as $item)
-                    <tr>
-                        <td>{{ $item->alat->nama_alat }}</td>
-                        <td>{{ $item->jumlah }}</td>
-                    </tr>
-                @endforeach
+                <tr>
+                    <td>{{ $peminjaman->alat->nama_alat }}</td>
+                    <td>{{ $peminjaman->jumlah }}</td>
+                </tr>
             </tbody>
 
         </table>
+
+    </div>
+
+    <div class="card-footer">
+
+        <a href="{{ url('/peminjaman') }}"
+           class="btn btn-secondary">
+
+            Kembali
+
+        </a>
 
     </div>
 

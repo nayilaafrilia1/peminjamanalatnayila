@@ -4,26 +4,31 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, ...$roles)
     {
-        // 🔒 cek login (lebih aman pakai request user)
-        if (!auth()->check()) {
-            return redirect()->route('auth.user.login');
+        // 🔒 cek login
+        if (!Auth::check()) {
+            return redirect('/loginuser');
         }
 
-        $user = auth()->user();
+        $user = Auth::user();
 
         // 🔒 pastikan role ada
-        if (!$user || !$user->role) {
-            abort(403, 'Role tidak ditemukan');
+        if (empty($user->role)) {
+            abort(403, 'Akun tidak memiliki role');
         }
 
-        // 🔄 normalisasi role
+        // 🔄 normalisasi role user
         $userRole = strtolower(trim($user->role));
-        $allowedRoles = array_map(fn ($role) => strtolower(trim($role)), $roles);
+
+        // 🔄 normalisasi role yang diizinkan
+        $allowedRoles = array_map(function ($role) {
+            return strtolower(trim($role));
+        }, $roles);
 
         // 🚫 cek akses
         if (!in_array($userRole, $allowedRoles)) {

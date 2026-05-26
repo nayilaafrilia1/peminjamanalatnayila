@@ -6,19 +6,37 @@ use App\Http\Controllers\Controller;
 use App\Models\Alat;
 use App\Models\Kategori;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AlatController extends Controller
 {
     public function index()
     {
         $alats = Alat::with('kategori')->latest()->get();
-        return view('user.alat.index', compact('alats'));
+
+        $user = Auth::guard('web')->user();
+
+        // PEMINJAM
+        if ($user && $user->role == 'peminjam') {
+
+            return view('zonapeminjam.alat.index', compact('alats'));
+        }
+
+        // ADMIN & PETUGAS
+        return view(
+            'user.alat.index',
+            compact('alats')
+        );
     }
 
     public function create()
     {
         $kategoris = Kategori::all();
-        return view('user.alat.create', compact('kategoris'));
+
+        return view(
+            'user.alat.create',
+            compact('kategoris')
+        );
     }
 
     public function store(Request $request)
@@ -38,7 +56,7 @@ class AlatController extends Controller
 
             $file = $request->file('foto');
 
-            $foto = uniqid().'_'.$file->getClientOriginalName();
+            $foto = uniqid() . '_' . $file->getClientOriginalName();
 
             $file->move(public_path('uploads/alat'), $foto);
         }
@@ -59,15 +77,32 @@ class AlatController extends Controller
     public function show(string $id)
     {
         $alat = Alat::with('kategori')->findOrFail($id);
-        return view('user.alat.show', compact('alat'));
+
+        $user = Auth::guard('web')->user();
+
+        // PEMINJAM
+        if ($user && $user->role == 'peminjam') {
+
+            return view('zonapeminjam.alat.show', compact('alat'));
+        }
+
+        // ADMIN & PETUGAS
+        return view(
+            'user.alat.show',
+            compact('alat')
+        );
     }
 
     public function edit(string $id)
     {
         $alat = Alat::findOrFail($id);
+
         $kategoris = Kategori::all();
 
-        return view('user.alat.edit', compact('alat', 'kategoris'));
+        return view(
+            'user.alat.edit',
+            compact('alat', 'kategoris')
+        );
     }
 
     public function update(Request $request, string $id)
@@ -93,13 +128,16 @@ class AlatController extends Controller
 
         if ($request->hasFile('foto')) {
 
-            // 🔥 hapus foto lama
-            if ($alat->foto && file_exists(public_path('uploads/alat/'.$alat->foto))) {
-                unlink(public_path('uploads/alat/'.$alat->foto));
+            if (
+                $alat->foto &&
+                file_exists(public_path('uploads/alat/' . $alat->foto))
+            ) {
+                unlink(public_path('uploads/alat/' . $alat->foto));
             }
 
             $file = $request->file('foto');
-            $foto = uniqid().'_'.$file->getClientOriginalName();
+
+            $foto = uniqid() . '_' . $file->getClientOriginalName();
 
             $file->move(public_path('uploads/alat'), $foto);
 
@@ -116,9 +154,11 @@ class AlatController extends Controller
     {
         $alat = Alat::findOrFail($id);
 
-        // 🔥 hapus file foto juga
-        if ($alat->foto && file_exists(public_path('uploads/alat/'.$alat->foto))) {
-            unlink(public_path('uploads/alat/'.$alat->foto));
+        if (
+            $alat->foto &&
+            file_exists(public_path('uploads/alat/' . $alat->foto))
+        ) {
+            unlink(public_path('uploads/alat/' . $alat->foto));
         }
 
         $alat->delete();
